@@ -1,0 +1,91 @@
+{% extends 'base/base.html' %}
+{% block content %}
+<div class="row">
+    <div class="col-md-5 mb-4">
+        <div class="card shadow-sm border-0">
+            <div class="card-header bg-primary text-white">
+                <h4 class="mb-0">
+                    <i class="fas fa-box me-2"></i>Product Details
+                </h4>
+            </div>
+            <div class="card-body">
+                {% if product.product_image %}
+                    <img src="{{ product.product_image.url }}" class="img-fluid rounded mb-3" alt="{{ product.product_name }}">
+                {% else %}
+                    <div class="bg-secondary text-white d-flex align-items-center justify-content-center rounded mb-3" style="height: 200px;">
+                        <i class="fas fa-image fa-3x"></i>
+                    </div>
+                {% endif %}
+                <h3 class="fw-bold">{{ product.product_name }}</h3>
+                <p class="text-primary fs-3 fw-bold mt-2">${{ product.price }}</p>
+                <hr>
+                <p><strong><i class="fas fa-tag me-2"></i>Category:</strong> {{ product.category.category_name }}</p>
+                <p><strong><i class="fas fa-boxes me-2"></i>Available Stock:</strong> 
+                    <span class="badge {% if product.stock > 0 %}bg-success{% else %}bg-danger{% endif %}">
+                        {{ product.stock }} units
+                    </span>
+                </p>
+                <p><strong><i class="fas fa-align-left me-2"></i>Description:</strong></p>
+                <p class="text-muted">{{ product.description }}</p>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-7">
+        <div class="card shadow-sm border-0">
+            <div class="card-header bg-primary text-white">
+                <h4 class="mb-0">
+                    <i class="fas fa-shopping-cart me-2"></i>{{ form_title }}
+                </h4>
+            </div>
+            <div class="card-body">
+                {% if product.stock <= 0 %}
+                    <div class="alert alert-danger">
+                        <i class="fas fa-exclamation-triangle me-2"></i>
+                        Sorry, this product is out of stock!
+                    </div>
+                {% else %}
+                    <form method="post">
+                        {% csrf_token %}
+                        
+                        {% for field in form %}
+                            <div class="mb-3">
+                                <label for="{{ field.id_for_label }}" class="form-label fw-semibold">
+                                    {{ field.label }}
+                                    {% if field.field.required %}
+                                        <span class="text-danger">*</span>
+                                    {% endif %}
+                                </label>
+                                {{ field }}
+                                {% if field.help_text %}
+                                    <div class="form-text text-muted small">{{ field.help_text }}</div>
+                                {% endif %}
+                                {% if field.errors %}
+                                    <div class="text-danger small mt-1">
+                                        {% for error in field.errors %}
+                                            {{ error }}
+                                        {% endfor %}
+                                    </div>
+                                {% endif %}
+                            </div>
+                        {% endfor %}
+                        
+                        <div class="alert alert-info">
+                            <i class="fas fa-info-circle me-2"></i>
+                            <strong>Note:</strong> Your order will be confirmed after payment verification.
+                        </div>
+                        
+                        <button type="submit" class="btn btn-primary w-100 py-2 fw-bold">
+                            <i class="fas fa-check-circle me-2"></i>{{ btn }}
+                        </button>
+                    </form>
+                {% endif %}
+                
+                <a href="{% url 'view_product' product.id %}" class="btn btn-outline-secondary w-100 mt-3">
+                    <i class="fas fa-arrow-left me-2"></i>Back to Product
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

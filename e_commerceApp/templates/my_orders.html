@@ -1,0 +1,71 @@
+{% extends 'base/base.html' %}
+{% block content %}
+<h2 class="mb-4">
+  {{ form_title }}
+</h2>
+
+{% if orders %}
+    <div class="table-responsive">
+        <table class="table table-bordered table-hover">
+            <thead class="table-dark">
+                <tr>
+                    <th>Order ID</th>
+                    <th>Product</th>
+                    <th>Quantity</th>
+                    <th>Payment Method</th>
+                    <th>Payment Status</th>
+                    <th>Order Status</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for order in orders %}
+                <tr>
+                    <td>#{{ order.id }}</td>
+                    <td>
+                        <strong>{{ order.product.product_name }}</strong><br>
+                        <small class="text-muted">${{ order.product.price }} each</small>
+                    </td>
+                    <td>{{ order.quantity }}</td>
+                    <td>{{ order.payment_method }}</td>
+                    <td>
+                        {% if order.payment_status == "Paid" %}
+                            <span class="badge bg-success">Paid</span>
+                        {% else %}
+                            <span class="badge bg-warning">Unpaid</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% if order.order_status == "Pending" %}
+                            <span class="badge bg-warning">Pending</span>
+                        {% elif order.order_status == "In-Progress" %}
+                            <span class="badge bg-info">In-Progress</span>
+                        {% elif order.order_status == "Shipped" %}
+                            <span class="badge bg-primary">Shipped</span>
+                        {% else %}
+                            <span class="badge bg-success">Delivered</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% if order.order_status == "Pending" %}
+                            <a href="{% url 'cancel_order' order.id %}" class="btn btn-danger btn-sm" onclick="return confirm('Are you sure you want to cancel this order?')">
+                                <i class="fas fa-times me-1"></i>Cancel
+                            </a>
+                        {% else %}
+                            <button class="btn btn-secondary btn-sm" disabled>
+                                <i class="fas fa-lock me-1"></i>No Action
+                            </button>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+{% else %}
+    <div class="alert alert-info text-center">
+        <i class="fas fa-info-circle me-2"></i>You haven't placed any orders yet.
+        <a href="{% url 'dashboard' %}" class="alert-link">Start Shopping</a>
+    </div>
+{% endif %}
+{% endblock %}

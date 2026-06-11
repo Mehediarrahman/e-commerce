@@ -1,0 +1,58 @@
+{% extends 'base.html' %}
+{% block content %}
+<h2 class="mb-4">
+    <i class="fas fa-truck me-2 text-primary"></i>{{ form_title }}
+</h2>
+
+{% if orders %}
+    <div class="table-responsive">
+        <table class="table table-bordered table-hover">
+            <thead class="table-dark">
+                <tr>
+                    <th>Order ID</th>
+                    <th>Customer</th>
+                    <th>Product</th>
+                    <th>Quantity</th>
+                    <th>Payment Method</th>
+                    <th>Payment Status</th>
+                    <th>Order Status</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for order in orders %}
+                <tr>
+                    <td>#{{ order.id }}</td>
+                    <td>{{ order.customer.name }}</td>
+                    <td>
+                        <strong>{{ order.product.product_name }}</strong><br>
+                        <small class="text-muted">${{ order.product.price }}</small>
+                    </td>
+                    <td>{{ order.quantity }}</td>
+                    <td>{{ order.payment_method }}</td>
+                    <td>
+                        <span class="badge {% if order.payment_status == 'Paid' %}bg-success{% else %}bg-warning{% endif %}">
+                            {{ order.payment_status }}
+                        </span>
+                    </td>
+                    <td>
+                        <span class="badge {% if order.order_status == 'Pending' %}bg-warning{% elif order.order_status == 'In-Progress' %}bg-info{% elif order.order_status == 'Shipped' %}bg-primary{% else %}bg-success{% endif %}">
+                            {{ order.order_status }}
+                        </span>
+                    </td>
+                    <td>
+                        <a href="{% url 'update_order' order.id %}" class="btn btn-primary btn-sm">
+                            <i class="fas fa-edit me-1"></i>Update
+                        </a>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+{% else %}
+    <div class="alert alert-info text-center">
+        <i class="fas fa-info-circle me-2"></i>No orders found.
+    </div>
+{% endif %}
+{% endblock %}
